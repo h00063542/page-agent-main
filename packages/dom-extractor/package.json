@@ -1,0 +1,44 @@
+{
+    "name": "@page-agent/dom-extractor",
+    "version": "1.5.3",
+    "type": "module",
+    "main": "./dist/lib/dom-extractor.js",
+    "module": "./dist/lib/dom-extractor.js",
+    "types": "./dist/lib/index.d.ts",
+    "exports": {
+        ".": {
+            "types": "./dist/lib/index.d.ts",
+            "import": "./dist/lib/dom-extractor.js",
+            "default": "./dist/lib/dom-extractor.js"
+        }
+    },
+    "files": [
+        "dist/"
+    ],
+    "description": "DOM extraction and simplification library for LLM consumption - extract interactive elements from web pages",
+    "keywords": [
+        "dom",
+        "browser-automation",
+        "web-automation",
+        "llm",
+        "ai-agent",
+        "dom-extraction"
+    ],
+    "author": "Simon<gaomeng1900>",
+    "license": "MIT",
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/alibaba/page-agent.git",
+        "directory": "packages/dom-extractor"
+    },
+    "homepage": "https://alibaba.github.io/page-agent/",
+    "scripts": {
+        "build": "vite build",
+        "demo": "npx serve . -p 3456",
+        "prepublishOnly": "node -e \"const fs=require('fs');['LICENSE'].forEach(f=>fs.copyFileSync('../../'+f,f))\"",
+        "postpublish": "node -e \"['LICENSE'].forEach(f=>{try{require('fs').unlinkSync(f)}catch{}})\""
+    },
+    "dependencies": {
+        "ai-motion": "^0.4.8"
+    }
+}

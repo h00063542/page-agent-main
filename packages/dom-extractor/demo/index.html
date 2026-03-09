@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DOM Extractor Demo</title>
+    <style>
+        :root {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f5f5f5;
+            --bg-tertiary: #e8e8e8;
+            --text-primary: #1a1a1a;
+            --text-secondary: #666666;
+            --border-color: #ddd;
+            --accent-color: #4f46e5;
+            --accent-hover: #4338ca;
+            --success-color: #22c55e;
+            --error-color: #ef4444;
+            --warning-color: #f59e0b;
+            --code-bg: #1e1e1e;
+            --code-text: #d4d4d4;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg-primary: #1a1a1a;
+                --bg-secondary: #2d2d2d;
+                --bg-tertiary: #3d3d3d;
+                --text-primary: #f0f0f0;
+                --text-secondary: #a0a0a0;
+                --border-color: #444;
+                --accent-color: #818cf8;
+                --accent-hover: #6366f1;
+            }
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        .header {
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .header-stats {
+            display: flex;
+            gap: 16px;
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .stat-value {
+            font-weight: 600;
+            color: var(--accent-color);
+        }
+
+        .main-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
+            height: calc(100vh - 65px);
+        }
+
+        @media (max-width: 1024px) {
+            .main-container {
+                grid-template-columns: 1fr;
+                height: auto;
+            }
+        }
+
+        .panel {
+            border-right: 1px solid var(--border-color);
+            overflow: auto;
+        }
+
+        .panel:last-child {
+            border-right: none;
+        }
+
+        .panel-section {
+            padding: 16px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .panel-section h2 {
+            font-size: 0.875rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+        }
+
+        .control-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .control-group:last-child {
+            margin-bottom: 0;
+        }
+
+        .control-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            width: 100%;
+        }
+
+        button {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: var(--accent-color);
+            color: white;
+        }
+
+        button:hover {
+            background: var(--accent-hover);
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        button.secondary {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        button.secondary:hover {
+            background: var(--border-color);
+        }
+
+        button.success {
+            background: var(--success-color);
+        }
+
+        button.danger {
+            background: var(--error-color);
+        }
+
+        input[type="text"],
+        input[type="number"],
+        select {
+            padding: 8px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 0.875rem;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-width: 80px;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--accent-color);
+        }
+
+        label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .test-area {
+            background: var(--bg-secondary);
+            padding: 20px;
+            min-height: 300px;
+        }
+
+        .test-area h3 {
+            font-size: 1rem;
+            margin-bottom: 16px;
+            color: var(--text-primary);
+        }
+
+        .test-section {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+
+        .test-section h4 {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .test-section .items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .test-section input[type="text"],
+        .test-section input[type="password"],
+        .test-section textarea {
+            width: 200px;
+        }
+
+        .test-section textarea {
+            height: 60px;
+            resize: vertical;
+        }
+
+        .test-section select {
+            width: 150px;
+        }
+
+        .checkbox-group,
+        .radio-group {
+            display: flex;
+            gap: 16px;
+        }
+
+        .checkbox-group label,
+        .radio-group label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.875rem;
+            color: var(--text-primary);
+            cursor: pointer;
+        }
+
+        .scrollable-container {
+            height: 150px;
+            overflow: auto;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 12px;
+            background: var(--bg-secondary);
+        }
+
+        .scrollable-container .scroll-item {
+            padding: 8px 12px;
+            margin-bottom: 8px;
+            background: var(--bg-primary);
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .scrollable-container .scroll-item:hover {
+            background: var(--bg-tertiary);
+        }
+
+        .horizontal-scroll {
+            overflow-x: auto;
+            white-space: nowrap;
+            padding: 12px;
+            background: var(--bg-secondary);
+            border-radius: 6px;
+        }
+
+        .horizontal-scroll .scroll-item {
+            display: inline-block;
+            padding: 8px 16px;
+            margin-right: 8px;
+            background: var(--bg-primary);
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .nested-element {
+            padding: 12px;
+            background: var(--accent-color);
+            color: white;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .nested-element button {
+            margin-top: 8px;
+            background: white;
+            color: var(--accent-color);
+        }
+
+        .content-editable {
+            padding: 12px;
+            border: 2px dashed var(--border-color);
+            border-radius: 6px;
+            min-height: 60px;
+        }
+
+        .content-editable:focus {
+            outline: none;
+            border-color: var(--accent-color);
+        }
+
+        .output-panel {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .tabs {
+            display: flex;
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .tab {
+            padding: 12px 20px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .tab:hover {
+            color: var(--text-primary);
+            background: var(--bg-tertiary);
+        }
+
+        .tab.active {
+            color: var(--accent-color);
+            border-bottom-color: var(--accent-color);
+        }
+
+        .tab-content {
+            flex: 1;
+            overflow: auto;
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .code-output {
+            background: var(--code-bg);
+            color: var(--code-text);
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            font-size: 0.8rem;
+            padding: 16px;
+            white-space: pre-wrap;
+            word-break: break-all;
+            min-height: 200px;
+            line-height: 1.5;
+        }
+
+        .code-output .line {
+            display: block;
+        }
+
+        .code-output .line-number {
+            display: inline-block;
+            width: 40px;
+            color: #666;
+            user-select: none;
+        }
+
+        .code-output .highlight-index {
+            color: #569cd6;
+        }
+
+        .code-output .tag-name {
+            color: #4ec9b0;
+        }
+
+        .code-output .attr-name {
+            color: #9cdcfe;
+        }
+
+        .code-output .attr-value {
+            color: #ce9178;
+        }
+
+        .code-output .text-content {
+            color: #d4d4d4;
+        }
+
+        .code-output .new-element {
+            color: #dcdcaa;
+        }
+
+        .log-output {
+            padding: 16px;
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 0.8rem;
+        }
+
+        .log-entry {
+            padding: 8px 12px;
+            margin-bottom: 8px;
+            border-radius: 4px;
+            background: var(--bg-secondary);
+            border-left: 3px solid var(--border-color);
+        }
+
+        .log-entry.success {
+            border-left-color: var(--success-color);
+        }
+
+        .log-entry.error {
+            border-left-color: var(--error-color);
+        }
+
+        .log-entry.info {
+            border-left-color: var(--accent-color);
+        }
+
+        .log-entry.event {
+            border-left-color: var(--warning-color);
+        }
+
+        .log-time {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+        }
+
+        .log-message {
+            word-break: break-all;
+        }
+
+        .browser-state-section {
+            padding: 16px;
+        }
+
+        .browser-state-section h4 {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .browser-state-section pre {
+            background: var(--code-bg);
+            color: var(--code-text);
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            overflow-x: auto;
+            margin-bottom: 16px;
+        }
+
+        .page-info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .page-info-item {
+            background: var(--bg-secondary);
+            padding: 12px;
+            border-radius: 6px;
+        }
+
+        .page-info-label {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+        }
+
+        .page-info-value {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--accent-color);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-secondary);
+        }
+
+        .empty-state p {
+            margin-bottom: 16px;
+        }
+
+        .copy-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            padding: 4px 8px;
+            font-size: 0.75rem;
+        }
+
+        .code-container {
+            position: relative;
+        }
+
+        .config-row {
+            display: flex;
+            gap: 16px;
+            align-items: flex-end;
+        }
+
+        .config-item {
+            flex: 1;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <h1>DOM Extractor Demo</h1>
+        <div class="header-stats">
+            <div class="stat-item">
+                <span>Elements:</span>
+                <span class="stat-value" id="elementCount">-</span>
+            </div>
+            <div class="stat-item">
+                <span>Last Extract:</span>
+                <span class="stat-value" id="lastExtractTime">-</span>
+            </div>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <div class="panel">
+            <div class="panel-section">
+                <h2>Configuration</h2>
+                <div class="config-row">
+                    <div class="config-item">
+                        <label for="viewportExpansion">Viewport Expansion</label>
+                        <select id="viewportExpansion">
+                            <option value="-1" selected>-1 (Full Page)</option>
+                            <option value="0">0 (Viewport Only)</option>
+                            <option value="100">100px</option>
+                            <option value="500">500px</option>
+                        </select>
+                    </div>
+                    <div class="config-item">
+                        <label for="highlightOpacity">Highlight Opacity</label>
+                        <input type="number" id="highlightOpacity" value="0.1" min="0" max="1" step="0.1">
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel-section">
+                <h2>DOM Extraction</h2>
+                <div class="control-group">
+                    <button id="extractBtn">Extract DOM</button>
+                    <button id="clearHighlightsBtn" class="secondary">Clear Highlights</button>
+                    <button id="getBrowserStateBtn" class="secondary">Get Browser State</button>
+                </div>
+            </div>
+
+            <div class="panel-section">
+                <h2>Element Actions</h2>
+                <div class="control-row">
+                    <div>
+                        <label for="clickIndex">Index</label>
+                        <input type="number" id="clickIndex" value="0" min="0" style="width: 60px;">
+                    </div>
+                    <button id="clickBtn">Click</button>
+                </div>
+                <div class="control-row" style="margin-top: 8px;">
+                    <div>
+                        <label for="inputIndex">Index</label>
+                        <input type="number" id="inputIndex" value="0" min="0" style="width: 60px;">
+                    </div>
+                    <div style="flex: 1;">
+                        <label for="inputText">Text</label>
+                        <input type="text" id="inputText" placeholder="Enter text..." style="width: 100%;">
+                    </div>
+                    <button id="inputBtn">Input</button>
+                </div>
+                <div class="control-row" style="margin-top: 8px;">
+                    <div>
+                        <label for="selectIndex">Index</label>
+                        <input type="number" id="selectIndex" value="0" min="0" style="width: 60px;">
+                    </div>
+                    <div style="flex: 1;">
+                        <label for="selectOption">Option Text</label>
+                        <input type="text" id="selectOption" placeholder="Option text..." style="width: 100%;">
+                    </div>
+                    <button id="selectBtn">Select</button>
+                </div>
+            </div>
+
+            <div class="panel-section">
+                <h2>Scroll Actions</h2>
+                <div class="control-group">
+                    <button id="scrollDownBtn">Scroll Down</button>
+                    <button id="scrollUpBtn">Scroll Up</button>
+                </div>
+                <div class="control-row" style="margin-top: 8px;">
+                    <div>
+                        <label for="scrollContainerIndex">Container Index</label>
+                        <input type="number" id="scrollContainerIndex" value="" min="0" style="width: 80px;" placeholder="Index">
+                    </div>
+                    <button id="scrollContainerDownBtn" class="secondary">Scroll Container ↓</button>
+                    <button id="scrollContainerUpBtn" class="secondary">Scroll Container ↑</button>
+                </div>
+                <div class="control-group" style="margin-top: 8px;">
+                    <button id="scrollRightBtn" class="secondary">Scroll Right →</button>
+                    <button id="scrollLeftBtn" class="secondary">Scroll Left ←</button>
+                </div>
+            </div>
+
+            <div class="panel-section">
+                <h2>Mask Control</h2>
+                <div class="control-group">
+                    <button id="showMaskBtn" class="success">Show Mask</button>
+                    <button id="hideMaskBtn" class="danger">Hide Mask</button>
+                </div>
+            </div>
+
+            <div class="test-area" data-page-agent-not-interactive>
+                <h3>Test Area (Interactive Elements)</h3>
+
+                <div class="test-section">
+                    <h4>Buttons & Links</h4>
+                    <div class="items">
+                        <button onclick="alert('Button clicked!')">Click Me</button>
+                        <button disabled>Disabled Button</button>
+                        <a href="#section1">Internal Link</a>
+                        <a href="https://github.com" target="_blank">External Link ↗</a>
+                    </div>
+                </div>
+
+                <div class="test-section">
+                    <h4>Text Inputs</h4>
+                    <div class="items">
+                        <input type="text" placeholder="Text input">
+                        <input type="password" placeholder="Password">
+                        <input type="email" placeholder="Email">
+                        <textarea placeholder="Textarea"></textarea>
+                    </div>
+                </div>
+
+                <div class="test-section">
+                    <h4>Selections</h4>
+                    <div class="items">
+                        <select>
+                            <option value="">Select an option</option>
+                            <option value="1">Option 1</option>
+                            <option value="2">Option 2</option>
+                            <option value="3">Option 3</option>
+                        </select>
+                        <div class="checkbox-group">
+                            <label><input type="checkbox"> Checkbox 1</label>
+                            <label><input type="checkbox" checked> Checkbox 2</label>
+                        </div>
+                        <div class="radio-group">
+                            <label><input type="radio" name="radio1"> Radio 1</label>
+                            <label><input type="radio" name="radio1"> Radio 2</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="test-section">
+                    <h4>Scrollable Containers</h4>
+                    <div class="scrollable-container">
+                        <div class="scroll-item">Scrollable Item 1</div>
+                        <div class="scroll-item">Scrollable Item 2</div>
+                        <div class="scroll-item">Scrollable Item 3</div>
+                        <div class="scroll-item">Scrollable Item 4</div>
+                        <div class="scroll-item">Scrollable Item 5</div>
+                        <div class="scroll-item">Scrollable Item 6</div>
+                        <div class="scroll-item">Scrollable Item 7</div>
+                        <div class="scroll-item">Scrollable Item 8</div>
+                    </div>
+                    <div class="horizontal-scroll" style="margin-top: 12px;">
+                        <span class="scroll-item">Horizontal 1</span>
+                        <span class="scroll-item">Horizontal 2</span>
+                        <span class="scroll-item">Horizontal 3</span>
+                        <span class="scroll-item">Horizontal 4</span>
+                        <span class="scroll-item">Horizontal 5</span>
+                        <span class="scroll-item">Horizontal 6</span>
+                        <span class="scroll-item">Horizontal 7</span>
+                        <span class="scroll-item">Horizontal 8</span>
+                    </div>
+                </div>
+
+                <div class="test-section">
+                    <h4>Nested Interactive Elements</h4>
+                    <div class="nested-element" onclick="console.log('Parent clicked')">
+                        Parent Clickable Element
+                        <button onclick="event.stopPropagation(); alert('Nested button!')">Nested Button</button>
+                    </div>
+                </div>
+
+                <div class="test-section">
+                    <h4>Content Editable</h4>
+                    <div class="content-editable" contenteditable="true">
+                        Click here to edit this content...
+                    </div>
+                </div>
+
+                <div class="test-section" id="section1">
+                    <h4>More Content (for scrolling)</h4>
+                    <p style="color: var(--text-secondary);">
+                        This section provides additional content to test page scrolling.
+                        Lorem ipsum dolor sit amet, consectetur adipiscing elit. 
+                        Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+                    </p>
+                    <button>Another Button</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel output-panel">
+            <div class="tabs">
+                <button class="tab active" data-tab="simplified">Simplified HTML</button>
+                <button class="tab" data-tab="browserState">Browser State</button>
+                <button class="tab" data-tab="actionLog">Action Log</button>
+                <button class="tab" data-tab="eventLog">Event Log</button>
+            </div>
+
+            <div class="tab-content active" id="simplified">
+                <div class="code-container">
+                    <button class="copy-btn secondary" id="copyCodeBtn">Copy</button>
+                    <div class="code-output" id="codeOutput">
+                        <div class="empty-state">
+                            <p>No extraction yet.</p>
+                            <button id="extractBtnEmpty">Extract DOM</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-content" id="browserState">
+                <div class="browser-state-section">
+                    <h4>Page Info</h4>
+                    <div class="page-info-grid" id="pageInfoGrid">
+                        <div class="empty-state">Click "Get Browser State" to load</div>
+                    </div>
+
+                    <h4>Header</h4>
+                    <pre id="browserStateHeader">-</pre>
+
+                    <h4>Content (Simplified HTML)</h4>
+                    <pre id="browserStateContent" style="max-height: 200px; overflow: auto;">-</pre>
+
+                    <h4>Footer</h4>
+                    <pre id="browserStateFooter">-</pre>
+                </div>
+            </div>
+
+            <div class="tab-content" id="actionLog">
+                <div class="log-output" id="actionLogOutput">
+                    <div class="empty-state">
+                        <p>No actions yet.</p>
+                        <p style="font-size: 0.8rem;">Perform an action to see results here.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-content" id="eventLog">
+                <div class="log-output" id="eventLogOutput">
+                    <div class="empty-state">
+                        <p>No events yet.</p>
+                        <p style="font-size: 0.8rem;">Extract DOM to see lifecycle events.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { DomExtractor, getPageInfo, cleanUpHighlights } from '../dist/lib/dom-extractor.js';
+
+        let extractor = null;
+        let extractStartTime = 0;
+
+        function getConfig() {
+            return {
+                viewportExpansion: parseInt(document.getElementById('viewportExpansion').value),
+                highlightOpacity: parseFloat(document.getElementById('highlightOpacity').value),
+                highlightLabelOpacity: 0.5,
+                enableMask: true,
+            };
+        }
+
+        function initExtractor() {
+            if (extractor) {
+                extractor.dispose();
+            }
+            extractor = new DomExtractor(getConfig());
+
+            extractor.addEventListener('beforeExtract', () => {
+                extractStartTime = performance.now();
+                addEventLog('beforeExtract', 'Starting DOM extraction...');
+            });
+
+            extractor.addEventListener('afterExtract', () => {
+                const duration = (performance.now() - extractStartTime).toFixed(2);
+                addEventLog('afterExtract', `DOM extraction completed in ${duration}ms`);
+            });
+
+            return extractor;
+        }
+
+        function formatTime() {
+            return new Date().toLocaleTimeString('en-US', { hour12: false });
+        }
+
+        function addActionLog(message, type = 'info') {
+            const logOutput = document.getElementById('actionLogOutput');
+            const emptyState = logOutput.querySelector('.empty-state');
+            if (emptyState) {
+                emptyState.remove();
+            }
+
+            const entry = document.createElement('div');
+            entry.className = `log-entry ${type}`;
+            entry.innerHTML = `
+                <div class="log-time">${formatTime()}</div>
+                <div class="log-message">${message}</div>
+            `;
+            logOutput.insertBefore(entry, logOutput.firstChild);
+        }
+
+        function addEventLog(eventName, message) {
+            const logOutput = document.getElementById('eventLogOutput');
+            const emptyState = logOutput.querySelector('.empty-state');
+            if (emptyState) {
+                emptyState.remove();
+            }
+
+            const entry = document.createElement('div');
+            entry.className = 'log-entry event';
+            entry.innerHTML = `
+                <div class="log-time">${formatTime()} - ${eventName}</div>
+                <div class="log-message">${message}</div>
+            `;
+            logOutput.insertBefore(entry, logOutput.firstChild);
+        }
+
+        function highlightCode(html) {
+            const lines = html.split('\n');
+            return lines.map((line, i) => {
+                const lineNum = `<span class="line-number">${String(i + 1).padStart(3, ' ')}</span>`;
+
+                let highlighted = line
+                    .replace(/\*?\[(\d+)\]/g, (match, num) => {
+                        const isNew = match.startsWith('*');
+                        const cls = isNew ? 'new-element' : 'highlight-index';
+                        return `<span class="${cls}">${match}</span>`;
+                    })
+                    .replace(/<(\w+)/g, '&lt;<span class="tag-name">$1</span>')
+                    .replace(/(\w+)=([^\s>]+)/g, '<span class="attr-name">$1</span>=<span class="attr-value">$2</span>')
+                    .replace(/\s\/>/g, ' /&gt;')
+                    .replace(/>([^<]+)/g, '><span class="text-content">$1</span>');
+
+                return `<span class="line">${lineNum}${highlighted}</span>`;
+            }).join('\n');
+        }
+
+        async function extractDOM() {
+            if (!extractor) {
+                initExtractor();
+            }
+
+            try {
+                const result = await extractor.extract();
+
+                document.getElementById('elementCount').textContent = result.selectorMap.size;
+                document.getElementById('lastExtractTime').textContent = formatTime();
+
+                const codeOutput = document.getElementById('codeOutput');
+                codeOutput.innerHTML = highlightCode(result.simplifiedHTML);
+
+                addActionLog(`Extracted ${result.selectorMap.size} interactive elements`, 'success');
+            } catch (error) {
+                addActionLog(`Extraction failed: ${error.message}`, 'error');
+            }
+        }
+
+        async function getBrowserState() {
+            if (!extractor) {
+                initExtractor();
+            }
+
+            try {
+                const state = await extractor.getBrowserState();
+                const pageInfo = extractor.getPageInfo();
+
+                document.getElementById('pageInfoGrid').innerHTML = `
+                    <div class="page-info-item">
+                        <div class="page-info-label">Viewport</div>
+                        <div class="page-info-value">${pageInfo.viewport_width}x${pageInfo.viewport_height}</div>
+                    </div>
+                    <div class="page-info-item">
+                        <div class="page-info-label">Page Size</div>
+                        <div class="page-info-value">${pageInfo.page_width}x${pageInfo.page_height}</div>
+                    </div>
+                    <div class="page-info-item">
+                        <div class="page-info-label">Scroll Position</div>
+                        <div class="page-info-value">${pageInfo.scroll_x}, ${pageInfo.scroll_y}</div>
+                    </div>
+                    <div class="page-info-item">
+                        <div class="page-info-label">Pages Above</div>
+                        <div class="page-info-value">${pageInfo.pages_above.toFixed(1)}</div>
+                    </div>
+                    <div class="page-info-item">
+                        <div class="page-info-label">Pages Below</div>
+                        <div class="page-info-value">${pageInfo.pages_below.toFixed(1)}</div>
+                    </div>
+                    <div class="page-info-item">
+                        <div class="page-info-label">Total Pages</div>
+                        <div class="page-info-value">${pageInfo.total_pages.toFixed(1)}</div>
+                    </div>
+                `;
+
+                document.getElementById('browserStateHeader').textContent = state.header;
+                document.getElementById('browserStateContent').textContent = state.content;
+                document.getElementById('browserStateFooter').textContent = state.footer;
+
+                document.querySelector('[data-tab="browserState"]').click();
+
+                addActionLog('Browser state retrieved', 'success');
+            } catch (error) {
+                addActionLog(`Failed to get browser state: ${error.message}`, 'error');
+            }
+        }
+
+        async function clickElement() {
+            if (!extractor) {
+                addActionLog('Please extract DOM first', 'error');
+                return;
+            }
+
+            const index = parseInt(document.getElementById('clickIndex').value);
+            const result = await extractor.clickElement(index);
+            addActionLog(result.message, result.success ? 'success' : 'error');
+        }
+
+        async function inputText() {
+            if (!extractor) {
+                addActionLog('Please extract DOM first', 'error');
+                return;
+            }
+
+            const index = parseInt(document.getElementById('inputIndex').value);
+            const text = document.getElementById('inputText').value;
+
+            if (!text) {
+                addActionLog('Please enter text to input', 'error');
+                return;
+            }
+
+            const result = await extractor.inputText(index, text);
+            addActionLog(result.message, result.success ? 'success' : 'error');
+        }
+
+        async function selectOption() {
+            if (!extractor) {
+                addActionLog('Please extract DOM first', 'error');
+                return;
+            }
+
+            const index = parseInt(document.getElementById('selectIndex').value);
+            const optionText = document.getElementById('selectOption').value;
+
+            if (!optionText) {
+                addActionLog('Please enter option text', 'error');
+                return;
+            }
+
+            const result = await extractor.selectOption(index, optionText);
+            addActionLog(result.message, result.success ? 'success' : 'error');
+        }
+
+        async function scroll(down, containerIndex = undefined) {
+            if (!extractor) {
+                addActionLog('Please extract DOM first', 'error');
+                return;
+            }
+
+            const result = await extractor.scroll({
+                down,
+                numPages: 1,
+                index: containerIndex,
+            });
+            addActionLog(result.message, result.success ? 'success' : 'error');
+        }
+
+        async function scrollHorizontal(right) {
+            if (!extractor) {
+                addActionLog('Please extract DOM first', 'error');
+                return;
+            }
+
+            const result = await extractor.scrollHorizontally({
+                right,
+                pixels: 200,
+            });
+            addActionLog(result.message, result.success ? 'success' : 'error');
+        }
+
+        async function showMask() {
+            if (!extractor) {
+                initExtractor();
+            }
+            await extractor.showMask();
+            addActionLog('Mask shown', 'info');
+        }
+
+        async function hideMask() {
+            if (!extractor) {
+                return;
+            }
+            await extractor.hideMask();
+            addActionLog('Mask hidden', 'info');
+        }
+
+        function clearHighlights() {
+            cleanUpHighlights();
+            addActionLog('Highlights cleared', 'info');
+        }
+
+        function copyCode() {
+            const codeOutput = document.getElementById('codeOutput');
+            const text = codeOutput.textContent || codeOutput.innerText;
+            navigator.clipboard.writeText(text).then(() => {
+                addActionLog('Code copied to clipboard', 'success');
+            }).catch(err => {
+                addActionLog('Failed to copy code', 'error');
+            });
+        }
+
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+
+                tab.classList.add('active');
+                document.getElementById(tab.dataset.tab).classList.add('active');
+            });
+        });
+
+        document.getElementById('extractBtn').addEventListener('click', extractDOM);
+        document.getElementById('extractBtnEmpty')?.addEventListener('click', extractDOM);
+        document.getElementById('clearHighlightsBtn').addEventListener('click', clearHighlights);
+        document.getElementById('getBrowserStateBtn').addEventListener('click', getBrowserState);
+
+        document.getElementById('clickBtn').addEventListener('click', clickElement);
+        document.getElementById('inputBtn').addEventListener('click', inputText);
+        document.getElementById('selectBtn').addEventListener('click', selectOption);
+
+        document.getElementById('scrollDownBtn').addEventListener('click', () => scroll(true));
+        document.getElementById('scrollUpBtn').addEventListener('click', () => scroll(false));
+        document.getElementById('scrollContainerDownBtn').addEventListener('click', () => {
+            const index = document.getElementById('scrollContainerIndex').value;
+            scroll(true, index ? parseInt(index) : undefined);
+        });
+        document.getElementById('scrollContainerUpBtn').addEventListener('click', () => {
+            const index = document.getElementById('scrollContainerIndex').value;
+            scroll(false, index ? parseInt(index) : undefined);
+        });
+        document.getElementById('scrollRightBtn').addEventListener('click', () => scrollHorizontal(true));
+        document.getElementById('scrollLeftBtn').addEventListener('click', () => scrollHorizontal(false));
+
+        document.getElementById('showMaskBtn').addEventListener('click', showMask);
+        document.getElementById('hideMaskBtn').addEventListener('click', hideMask);
+
+        document.getElementById('copyCodeBtn').addEventListener('click', copyCode);
+
+        document.getElementById('viewportExpansion').addEventListener('change', () => {
+            initExtractor();
+            addActionLog('Configuration updated - extractor reinitialized', 'info');
+        });
+
+        document.getElementById('highlightOpacity').addEventListener('change', () => {
+            initExtractor();
+            addActionLog('Configuration updated - extractor reinitialized', 'info');
+        });
+
+        initExtractor();
+        addActionLog('DOM Extractor initialized. Click "Extract DOM" to start.', 'info');
+    </script>
+</body>
+</html>
